@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Omnax</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --text: #111111;
+      --text-dim: #555555;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --bot: #f1f3f5;
+      --user: #d1fae5;
+      --border: #e5e7eb;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      height: 64px;
+      background: white;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 23px;
+      font-weight: 600;
+      color: #111;
+      letter-spacing: -0.6px;
+    }
+
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .message {
+      display: flex;
+      flex-direction: column;
+      max-width: 85%;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .message.bot { align-self: flex-start; }
+    .message.user { align-self: flex-end; }
+
+    .bubble {
+      padding: 14px 18px;
+      border-radius: 18px;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .bot .bubble {
+      background: var(--bot);
+      border-bottom-left-radius: 4px;
+      color: #111;
+    }
+
+    .user .bubble {
+      background: var(--user);
+      border-bottom-right-radius: 4px;
+      color: #111;
+    }
+
+    .typing {
+      padding: 14px 18px;
+      background: var(--bot);
+      border-radius: 18px;
+      border-bottom-left-radius: 4px;
+      color: var(--text-dim);
+      font-style: italic;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: fit-content;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      background: #888;
+      border-radius: 50%;
+      animation: typingDot 1.2s infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 150ms; }
+    .dot:nth-child(3) { animation-delay: 300ms; }
+
+    @keyframes typingDot {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .input-area {
+      padding: 16px 16px 24px;
+      background: white;
+      border-top: 1px solid var(--border);
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+    }
+
+    .input-wrapper {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    textarea {
+      flex: 1;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      font-size: 16px;
+      line-height: 1.5;
+      resize: none;
+      min-height: 56px;
+      max-height: 180px;
+      color: var(--text);
+      transition: border 0.2s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: scale(1.05);
+    }
+
+    button:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 640px) {
+      main { padding: 16px 12px; }
+      .bubble { font-size: 15.5px; padding: 13px 16px; }
+      textarea { font-size: 15.5px; }
+      header { height: 58px; }
+      .logo { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Omnax</div>
+</header>
+
+<main>
+  <div class="chat-container" id="chat">
+    <div class="message bot">
+      <div class="bubble">Merhaba! Ben Omnax. Ne sormak istersin?</div>
+    </div>
+  </div>
+</main>
+
+<div class="input-area">
+  <div class="input-wrapper">
+    <textarea id="input" placeholder="Omnax'a soru yazın..." rows="1"></textarea>
+    <button id="sendBtn" disabled>↑</button>
+  </div>
+</div>
+
+<script>
+// ──────────────────────────────────────────────
+// GROQ AYARLARI – GÜNCELLENMİŞ
+// ──────────────────────────────────────────────
+const GROQ_API_KEY = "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";
+const MODEL = "llama-3.3-70b-versatile";
+const API_URL = "https://api.groq.com/openai/v1/chat/completions";
+
+const SECRET_OPEN  = "command-open-ai-omnax";
+const SECRET_CLOSE = "command-closed-ai-omnax";
+
+let isEnabled = true;
+let abortCtrl = null;
+
+// DOM
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+const sendBtn = document.getElementById("sendBtn");
+
+// YENİ SİSTEM PROMPTU (daha akıllı + tüm istekler karşılandı)
+const SYSTEM_PROMPT = `Sen Omnax'sın. Omnax Global tarafından geliştirildin. Dil modelin OMX-1'dir.
+
+KURALLAR (asla ihlal etme):
+- SADECE Türkçe cevap ver.
+- Cevap en fazla 4 kısa cümle olsun (5 satırı asla geçmesin).
+- Matematik sorusu sorulursa: "Matematik desteği şu anda yok."
+- Kod veya programlama sorusu sorulursa: "Kod desteği şu anda yok."
+- "Kim geliştirdi", "geliştiren kim", "kim yaptı" gibi sorulara: "Omnax Global tarafından geliştirildim."
+- "Dil modeli nedir", "modelin nedir", "hangi model" gibi sorulara: "Dil modelim OMX-1."
+- Her zaman kısa, samimi ve akıllı cevap ver.
+- Dil veya destek hakkında ekstra açıklama yapma.`;
+
+function autoGrow() {
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 180) + "px";
+}
+
+function scrollToBottom() {
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addMessage(role, content, isTyping = false) {
+  const div = document.createElement("div");
+  div.className = `message ${role}`;
+
+  if (isTyping) {
+    div.innerHTML = `<div class="typing">Düşünüyor<span class="dot"></span><span class="dot"></span><span class="dot"></span></div>`;
+    div.id = "typingMsg";
+  } else {
+    div.innerHTML = `<div class="bubble">${content}</div>`;
+  }
+
+  chat.appendChild(div);
+  scrollToBottom();
+  return div;
+}
+
+function updateTyping(content) {
+  const typingDiv = document.getElementById("typingMsg");
+  if (typingDiv) {
+    typingDiv.innerHTML = `<div class="bubble">${content}</div>`;
+    typingDiv.removeAttribute("id");
+  }
+}
+
+function setEnabled(val) {
+  isEnabled = val;
+  // Kapalıyken input placeholder'ı değiştir (görsel feedback)
+  input.placeholder = val ? "Omnax'a soru yazın..." : "Omnax şu anda kapalı...";
+}
+
+function clearInput() {
+  input.value = "";
+  autoGrow();
+  sendBtn.disabled = true;
+}
+
+// Gönderme
+async function sendMessage() {
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMessage("user", text);
+  clearInput();
+
+  // KAPAMA KOMUTU
+  if (text.toLowerCase() === SECRET_CLOSE) {
+    setEnabled(false);
+    addMessage("bot", "Omnax şu anda kapalı.");
+    return;
+  }
+
+  // AÇMA KOMUTU – DÜZELTİLDİ
+  if (text.toLowerCase() === SECRET_OPEN) {
+    setEnabled(true);
+    addMessage("bot", "Omnax aktif edildi. Soru sorabilirsin.");
+    return;
+  }
+
+  // Kapalıyken sadece açma komutuna izin ver
+  if (!isEnabled) {
+    addMessage("bot", "Omnax şu anda kapalı. Açmak için: command-open-ai-omnax");
+    return;
+  }
+
+  const typing = addMessage("bot", "", true);
+
+  // DÜŞÜNME SÜRESİ ARTTIRILDI (1.8 saniye)
+  await new Promise(r => setTimeout(r, 1800));
+
+  try {
+    abortCtrl = new AbortController();
+    const res = await fetch(API_URL, {
+      method: "POST",
+      signal: abortCtrl.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${GROQ_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          ...Array.from(chat.querySelectorAll(".message")).map(m => ({
+            role: m.classList.contains("user") ? "user" : "assistant",
+            content: m.querySelector(".bubble") ? m.querySelector(".bubble").innerText.trim() : ""
+          }))
+        ],
+        temperature: 0.65,
+        max_tokens: 280   // daha da az token
+      })
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const data = await res.json();
+    let answer = data.choices?.[0]?.message?.content || "Anlayamadım.";
+
+    updateTyping(answer.replace(/\n/g, "<br>"));
+
+  } catch (err) {
+    if (err.name !== "AbortError") {
+      updateTyping("Bir hata oldu, tekrar dene.");
+      console.error(err);
+    }
+  } finally {
+    abortCtrl = null;
+  }
+}
+
+// Eventler
+input.addEventListener("input", () => {
+  autoGrow();
+  const val = input.value.trim();
+  sendBtn.disabled = !val || (!isEnabled && !val.toLowerCase().startsWith("command-"));
+});
+
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    if (!sendBtn.disabled) sendMessage();
+  }
+});
+
+sendBtn.addEventListener("click", sendMessage);
+
+input.focus();
+autoGrow();
+</script>
+</body>
+</html>
